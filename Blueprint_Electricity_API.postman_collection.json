@@ -1,0 +1,467 @@
+{
+	"info": {
+		"_postman_id": "blueprint-electricity-api",
+		"name": "Blueprint Electricity API",
+		"description": "Complete API collection for Blueprint Electricity service. Import this into Postman to test all available endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health & Status",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"health"
+							]
+						},
+						"description": "Simple health check endpoint to verify API is running"
+					},
+					"response": []
+				},
+				{
+					"name": "API Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"status"
+							]
+						},
+						"description": "Get detailed API status and available endpoints"
+					},
+					"response": []
+				}
+			],
+			"description": "System health and status endpoints"
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.api_token) {",
+									"        pm.environment.set(\"api_token\", jsonData.data.api_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"user@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login with email and password to get API token"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						},
+						"description": "Get current authenticated user information"
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data && jsonData.data.api_token) {",
+									"        pm.environment.set(\"api_token\", jsonData.data.api_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/refresh-token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"refresh-token"
+							]
+						},
+						"description": "Refresh your API token"
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Logout and invalidate current API token"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for login, logout, and token management"
+		},
+		{
+			"name": "Electricity",
+			"item": [
+				{
+					"name": "Verify Customer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.api_token) {",
+									"        pm.environment.set(\"api_token\", jsonData.api_token);",
+									"    }",
+									"    if (jsonData.elec_token) {",
+									"        pm.environment.set(\"elec_token\", jsonData.elec_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"email\": \"user@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/electricity/verify-customer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"electricity",
+								"verify-customer"
+							]
+						},
+						"description": "Verify customer meter number and authenticate. Returns API token and electricity token."
+					},
+					"response": []
+				},
+				{
+					"name": "Purchase Electricity",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"elec_token\": \"{{elec_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/electricity/purchase",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"electricity",
+								"purchase"
+							]
+						},
+						"description": "Purchase electricity tokens. Requires authentication and electricity token from verify-customer."
+					},
+					"response": []
+				},
+				{
+					"name": "Purchase Electricity (Production)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"elec_token\": \"{{elec_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/electricity/purchase-production",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"electricity",
+								"purchase-production"
+							]
+						},
+						"description": "Purchase electricity tokens using production endpoint. Requires authentication."
+					},
+					"response": []
+				}
+			],
+			"description": "Electricity purchase and verification endpoints"
+		},
+		{
+			"name": "Legacy Endpoints",
+			"item": [
+				{
+					"name": "Verify Customer (Legacy - Typo)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"email\": \"user@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/verifiyCustomer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"verifiyCustomer"
+							]
+						},
+						"description": "Legacy endpoint with typo (kept for backward compatibility)"
+					},
+					"response": []
+				},
+				{
+					"name": "Buy Electricity (Legacy)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"elec_token\": \"{{elec_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/buyelectricity",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"buyelectricity"
+							]
+						},
+						"description": "Legacy endpoint for purchasing electricity"
+					},
+					"response": []
+				},
+				{
+					"name": "Buy Electricity Production (Legacy)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{api_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"elec_token\": \"{{elec_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/buyelectricityprod",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"buyelectricityprod"
+							]
+						},
+						"description": "Legacy production endpoint"
+					},
+					"response": []
+				},
+				{
+					"name": "Mvumba (Legacy)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"transID\": \"TXN123456789\",\n    \"meterNumber\": \"12345678901\",\n    \"amount\": 50.00,\n    \"elec_token\": \"{{elec_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/mvumba",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"mvumba"
+							]
+						},
+						"description": "Legacy alternative purchase endpoint"
+					},
+					"response": []
+				}
+			],
+			"description": "Legacy endpoints maintained for backward compatibility"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "api_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "elec_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+
